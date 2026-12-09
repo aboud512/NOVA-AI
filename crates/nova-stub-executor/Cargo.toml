@@ -1,0 +1,15 @@
+[package]
+name = "nova-stub-executor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the production stub executor of Phase 1."
+
+[dependencies]
+nova-agent-interface = { path = "../nova-agent-interface" }
+nova-canonical = { path = "../nova-canonical" }
+nova-request = { path = "../nova-request" }
+nova-types = { path = "../nova-types" }
+nova-session = { path = "../nova-session" }
+nova-validate = { path = "../nova-validate" }

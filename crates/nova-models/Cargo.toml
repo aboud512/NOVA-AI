@@ -1,0 +1,10 @@
+[package]
+name = "nova-models"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the .nvm model and .nvt tokenizer containers: readers, read-validation, the native byte-level BPE tokenizer, and the synthetic fixture builder (Phase 6, units P6-W1/P6-W2). No inference capability is implemented or claimed."
+
+[dependencies]
+nova-ir = { path = "../nova-ir" }

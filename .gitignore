@@ -1,0 +1,24 @@
+target/
+*.o
+*.a
+*.so
+*.nir
+*.nvm
+*.nvt
+*.nvd
+*.nvc
+bench/results/
+.idea/
+.vscode/
+*.swp
+
+# Cargo.lock is committed deliberately: the workspace has no external
+# dependencies today, and the lock file pins the resolved set so that a build
+# is reproducible (ADR-0025 pillar 5). It is tracked, not ignored.
+
+# NOVA-1 model files — local-only, never committed (model.safetensors ~3GB, tokenizer.json ~11MB)
+NOVA-1/
+chat_template.jinja
+gitattributes
+Modelfile
+tajseem-mvp.zip

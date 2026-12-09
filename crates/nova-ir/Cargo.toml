@@ -1,0 +1,18 @@
+[package]
+name = "nova-ir"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the IR type lattice, value model and region registry, and the static validator (Phase 2)."
+
+[dependencies]
+nova-canonical = { path = "../nova-canonical" }
+nova-errors = { path = "../nova-errors" }
+nova-request = { path = "../nova-request" }
+nova-types = { path = "../nova-types" }
+nova-validate = { path = "../nova-validate" }
+
+[dev-dependencies]
+nova-session = { path = "../nova-session" }
+nova-vm = { path = "../nova-vm" }

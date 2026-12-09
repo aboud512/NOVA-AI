@@ -1,0 +1,25 @@
+[package]
+name = "nova-conformance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the conformance suites (Phase 1 exit-criteria evidence, the Phase 2 round-trip and the Phase 3 exit evidence)."
+
+[dependencies]
+nova-agent-interface = { path = "../nova-agent-interface" }
+nova-bench = { path = "../nova-bench" }
+nova-canonical = { path = "../nova-canonical" }
+nova-capabilities = { path = "../nova-capabilities" }
+nova-errors = { path = "../nova-errors" }
+nova-events = { path = "../nova-events" }
+nova-ir = { path = "../nova-ir" }
+nova-ipc = { path = "../nova-ipc" }
+nova-request = { path = "../nova-request" }
+nova-session = { path = "../nova-session" }
+nova-stub-executor = { path = "../nova-stub-executor" }
+nova-types = { path = "../nova-types" }
+nova-validate = { path = "../nova-validate" }
+nova-tensor = { path = "../nova-tensor" }
+nova-vm = { path = "../nova-vm" }
+nova-vm-executor = { path = "../nova-vm-executor" }

@@ -1,0 +1,17 @@
+[package]
+name = "nova-vm-executor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the reference executor: a build_graph document runs through the nova-vm interpreter and its values land in the result artifacts (Phase 5, unit W3). No engine, no kernel."
+
+[dependencies]
+nova-agent-interface = { path = "../nova-agent-interface" }
+nova-canonical = { path = "../nova-canonical" }
+nova-errors = { path = "../nova-errors" }
+nova-ir = { path = "../nova-ir" }
+nova-request = { path = "../nova-request" }
+nova-validate = { path = "../nova-validate" }
+nova-vm = { path = "../nova-vm" }
+

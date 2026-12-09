@@ -1,0 +1,17 @@
+[package]
+name = "nova-ipc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the optional stdio JSON-RPC extension (Phase 1)."
+
+[dependencies]
+nova-agent-interface = { path = "../nova-agent-interface" }
+nova-canonical = { path = "../nova-canonical" }
+nova-capabilities = { path = "../nova-capabilities" }
+nova-errors = { path = "../nova-errors" }
+nova-request = { path = "../nova-request" }
+nova-session = { path = "../nova-session" }
+nova-types = { path = "../nova-types" }
+nova-validate = { path = "../nova-validate" }

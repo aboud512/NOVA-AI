@@ -1,0 +1,13 @@
+[package]
+name = "nova-events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the nova.events/1 stream and its ordering guarantees (Phase 1)."
+
+[dependencies]
+nova-capabilities = { path = "../nova-capabilities" }
+nova-canonical = { path = "../nova-canonical" }
+nova-errors = { path = "../nova-errors" }
+nova-types = { path = "../nova-types" }

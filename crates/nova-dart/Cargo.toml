@@ -1,0 +1,24 @@
+[package]
+name = "nova-dart"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.99"
+license = "Apache-2.0"
+description = "NOVA-DART: Dynamic Accuracy-guided Residual Tiling — research prototype for progressive weight representation"
+
+[dependencies]
+nova-tensor = { path = "../nova-tensor" }
+nova-budget = { path = "../nova-budget" }
+nova-errors = { path = "../nova-errors" }
+nova-mem = { path = "../nova-mem" }
+nova-events = { path = "../nova-events" }
+nova-ir = { path = "../nova-ir" }
+nova-runtime = { path = "../nova-runtime" }
+nova-core = { path = "../nova-core" }
+
+[features]
+dart-int8-experimental = []
+dart-int8-fused-experimental = ["dart-int8-experimental"]
+
+[lib]
+path = "src/lib.rs"

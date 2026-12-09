@@ -1,0 +1,18 @@
+[package]
+name = "nova-runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the runtime core and the memory-engine foundation (Phase 4, unit P4-W1): the ABI contract, the allocator family and the hierarchical budget it charges against"
+
+[dependencies]
+nova-budget = { path = "../nova-budget" }
+nova-canonical = { path = "../nova-canonical" }
+nova-core = { path = "../nova-core" }
+nova-errors = { path = "../nova-errors" }
+nova-events = { path = "../nova-events" }
+nova-ir = { path = "../nova-ir" }
+nova-session = { path = "../nova-session" }
+nova-types = { path = "../nova-types" }
+nova-mem = { path = "../nova-mem" }

@@ -1,0 +1,10 @@
+[package]
+name = "nova-budget"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — hierarchical resource budget accounting and structured refusal (Phase 1)."
+
+[dependencies]
+nova-errors = { path = "../nova-errors" }

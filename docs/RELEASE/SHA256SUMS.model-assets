@@ -1,0 +1,12 @@
+# SHA256 manifest for the local NOVA-1 assets (computed 2026-12-08).
+# Hashes describe bytes currently on disk in this repository; they are not a
+# claim that the assets are licensed for public distribution.
+# Verify with: sha256sum -c docs/RELEASE/SHA256SUMS.model-assets
+32bd7307be5be0cf2a31b6d64b494e6c3526c2f9eac2d548eacf4ed22d5cbf8d  NOVA-1/config.json
+6751d37a3c74a8d12d916b3d8abba9982025f8093729ed2c7186d11cec991099  NOVA-1/generation_config.json
+495ac9c8841c0c114986f42d60d66bdeb5649b35269fdcdcfa25db3ee44642fc  NOVA-1/model.dart
+0e789939ebbc200d0bb4e287f9211a29ef64fc03aca9cc95def8b87b782fe17e  NOVA-1/model_int8exp.bin
+5ec226f0043305f2f840a43b18924ff66da0fedd7963c863b89a55141b8a8dae  NOVA-1/model.nvm
+83b2f4feeb1f79e6c5c3bfd500ab05228eab6d841d3cdd1552b9a5496fe70f5d  NOVA-1/model.safetensors
+2e3bd3cb5055f7a903a54e7062b2fd14d21b70f4174c3ffcd9fc81ec50a25631  NOVA-1/tokenizer_config.json
+3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8  NOVA-1/tokenizer.json

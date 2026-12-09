@@ -1,0 +1,17 @@
+[package]
+name = "nova-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the benchmark harness and the §8 result artefacts (Phase 5, unit P5-W6); paired comparisons of the optimizer passes, no engine"
+
+[dependencies]
+nova-canonical = { path = "../nova-canonical" }
+nova-core = { path = "../nova-core" }
+nova-capabilities = { path = "../nova-capabilities" }
+nova-errors = { path = "../nova-errors" }
+nova-ir = { path = "../nova-ir" }
+nova-tensor = { path = "../nova-tensor" }
+nova-types = { path = "../nova-types" }
+nova-vm = { path = "../nova-vm" }

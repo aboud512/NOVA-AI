@@ -1,0 +1,20 @@
+[package]
+name = "nova-dart-pipeline"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.99"
+license = "Apache-2.0"
+description = "NOVA-DART Phase C-3: End-to-End Dense Execution Pipeline & Resource Validation"
+
+[dependencies]
+nova-dart = { path = "../nova-dart" }
+nova-tensor = { path = "../nova-tensor" }
+nova-budget = { path = "../nova-budget" }
+nova-errors = { path = "../nova-errors" }
+nova-mem = { path = "../nova-mem" }
+nova-events = { path = "../nova-events" }
+nova-ir = { path = "../nova-ir" }
+nova-core = { path = "../nova-core" }
+
+[lib]
+path = "src/lib.rs"

@@ -1,0 +1,15 @@
+[package]
+name = "nova-session"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the session lifecycle, grants, envelope, isolation and teardown (Phase 1)."
+
+[dependencies]
+nova-budget = { path = "../nova-budget" }
+nova-canonical = { path = "../nova-canonical" }
+nova-errors = { path = "../nova-errors" }
+nova-events = { path = "../nova-events" }
+nova-request = { path = "../nova-request" }
+nova-types = { path = "../nova-types" }

@@ -1,0 +1,17 @@
+[package]
+name = "nova-training"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the autodiff training core for the §4-shaped model (Phase 7, unit P7-W2). A path sample on random weights; never a model, never a capability, never a claim of intelligence."
+
+[dependencies]
+nova-models = { path = "../nova-models" }
+nova-tensor = { path = "../nova-tensor" }
+nova-errors = { path = "../nova-errors" }
+nova-ir = { path = "../nova-ir" }
+nova-budget = { path = "../nova-budget" }
+
+[dev-dependencies]
+nova-engine = { path = "../nova-engine" }

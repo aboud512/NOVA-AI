@@ -1,0 +1,12 @@
+[package]
+name = "nova-request"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the nova.request/1 deserialiser and canonical writer (Phase 1)."
+
+[dependencies]
+nova-canonical = { path = "../nova-canonical" }
+nova-errors = { path = "../nova-errors" }
+nova-types = { path = "../nova-types" }

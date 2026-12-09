@@ -1,0 +1,11 @@
+[package]
+name = "nova-errors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the diagnostic registry transcribed from AGENT_ERROR_CODES.md (Phase 1)."
+
+[dependencies]
+nova-canonical = { path = "../nova-canonical" }
+nova-types = { path = "../nova-types" }

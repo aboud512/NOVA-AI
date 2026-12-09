@@ -1,0 +1,38 @@
+[package]
+name = "nova-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the synthetic forward path, the seeded sampler and the prefill/decode path over the synthetic path with the paged KV cache (Phase 6, units P6-W3/W4/W5). A path sample, not a supported architecture: no capability is implemented or claimed."
+
+[dependencies]
+nova-models = { path = "../nova-models" }
+nova-tensor = { path = "../nova-tensor" }
+nova-errors = { path = "../nova-errors" }
+nova-runtime = { path = "../nova-runtime" }
+nova-budget = { path = "../nova-budget" }
+nova-mem = { path = "../nova-mem" }
+nova-dart = { path = "../nova-dart", optional = true }
+nova-events = { path = "../nova-events", optional = true }
+# The workspace boundary routes every OS access through nova-core, so the
+# engine needs it in every configuration, not only under dart-backend.
+nova-core = { path = "../nova-core" }
+
+[dev-dependencies]
+nova-ir = { path = "../nova-ir" }
+
+# F-11 — the `weight_storage_f32` rollback switch (ADR-0032 §3.2 #6, §11).
+#
+# Default: **off**. F16 payloads stay F16-resident and are decoded at their
+# point of use. With `--features weight-storage-f32` the loader takes the
+# historical F32 path instead: every payload is decoded into F32 at load and
+# the big families become F32-resident, restoring the pre-F-4 behaviour
+# without deleting the F16 path — the F16 kernels and the `WeightStorage::F16`
+# variant stay in the tree, so the rollback is a flag flip plus a rebuild.
+[features]
+weight-storage-f32 = []
+# Optional DART backend — disabled by default so the F16 path is unchanged.
+dart-backend = ["dep:nova-dart", "dep:nova-events"]
+dart-int8-experimental = ["dart-backend", "nova-dart/dart-int8-experimental"]
+dart-int8-fused-experimental = ["dart-int8-experimental", "nova-dart/dart-int8-fused-experimental"]

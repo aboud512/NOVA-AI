@@ -1,0 +1,15 @@
+[package]
+name = "nova-vm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the semantic reference interpreter for the NOVA IR (Phase 2, unit P-W4); an oracle, never an engine"
+
+[dependencies]
+nova-canonical = { path = "../nova-canonical" }
+nova-errors = { path = "../nova-errors" }
+nova-core = { path = "../nova-core" }
+nova-ir = { path = "../nova-ir" }
+nova-types = { path = "../nova-types" }
+nova-tensor = { path = "../nova-tensor" }

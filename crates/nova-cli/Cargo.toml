@@ -1,0 +1,23 @@
+[package]
+name = "nova-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the `nova` CLI: platform info, `.nvm` model inventory and local one-shot generation (المحور D, R1 + nova run). Reads via the canonical nova-models reader; generation via nova-engine; no server, no download — local-first."
+
+[[bin]]
+name = "nova"
+path = "src/main.rs"
+
+[features]
+dart-backend = ["nova-engine/dart-backend"]
+dart-int8-experimental = ["dart-backend", "nova-engine/dart-int8-experimental", "nova-dart/dart-int8-experimental"]
+dart-int8-fused-experimental = ["dart-int8-experimental", "nova-engine/dart-int8-fused-experimental", "nova-dart/dart-int8-fused-experimental"]
+
+[dependencies]
+nova-models = { path = "../nova-models" }
+nova-engine = { path = "../nova-engine" }
+nova-tensor = { path = "../nova-tensor" }
+nova-dart = { path = "../nova-dart" }
+nova-core = { path = "../nova-core" }

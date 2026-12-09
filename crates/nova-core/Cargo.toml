@@ -1,0 +1,9 @@
+[package]
+name = "nova-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the only OS boundary: raw /proc and /sys reads, subprocess capture, and byte-level filesystem primitives (Phase 5, unit W2). No unsafe code, no external crates, no platform dependencies, no business logic."
+
+[dependencies]

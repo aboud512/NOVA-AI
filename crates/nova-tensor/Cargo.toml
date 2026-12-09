@@ -1,0 +1,27 @@
+[package]
+name = "nova-tensor"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.99"
+license = "Apache-2.0"
+description = "NOVA AI — Tensor Engine foundation (Phase 5, unit P5-W1): tensor descriptor, shape, dtype, layout"
+
+[dependencies]
+nova-ir = { path = "../nova-ir" }
+nova-types = { path = "../nova-types" }
+nova-errors = { path = "../nova-errors" }
+
+# The `legacy-mode` feature restricts the SIMD tier ceiling to SSE2
+# (never AVX2), simulating an HP-LEGACY (Core 2-class) machine on any host;
+# used only by the `legacy_simulation` conformance suite. Detection is a
+# pure query in every case.
+#
+# The `modern-mode` feature reports AVX-512F as available on every host,
+# simulating an HP-MODERN (AVX-512-capable) machine. **No AVX-512 kernel
+# exists in this crate** — the `Avx512f` tier is served by the AVX2
+# kernels; no AVX-512 instruction ever executes under `modern-mode`. It is
+# used only by the `modern_simulation` conformance suite. The two features
+# are mutually exclusive (a build script rejects the combination).
+[features]
+legacy-mode = []
+modern-mode = []

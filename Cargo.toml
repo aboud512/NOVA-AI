@@ -1,0 +1,53 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/nova-types",
+    "crates/nova-canonical",
+    "crates/nova-request",
+    "crates/nova-errors",
+    "crates/nova-budget",
+    "crates/nova-capabilities",
+    "crates/nova-session",
+    "crates/nova-events",
+    "crates/nova-validate",
+    "crates/nova-agent-interface",
+    "crates/nova-ipc",
+    "crates/nova-stub-executor",
+    "crates/nova-vm-executor",
+    "crates/nova-conformance",
+    "crates/nova-ir",
+    "crates/nova-bench",
+    "crates/nova-runtime",
+    "crates/nova-tensor",
+    "crates/nova-core",
+    "crates/nova-vm",
+    "crates/nova-models",
+    "crates/nova-engine",
+    "crates/nova-training",
+    "crates/nova-cli",
+    "crates/nova-mem",
+    "crates/nova-dart",
+    "crates/nova-dart-pipeline",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.99"
+license = "Apache-2.0"
+
+# The Phase 1 workspace has **no external dependencies**.
+#
+# ADR-0010 §2.2 allows the Rust standard library plus a minimal, explicitly
+# allowlisted set of system-interaction primitives; ADR-0010 §2.3 requires
+# every external dependency to be recorded in the manifest with its version,
+# licence and role. Phase 1 needs none, so the allowlist is empty and the
+# workspace resolves entirely against `std`. `libc` is deliberately not used:
+# the hardware profile is read through `/proc` and `std::arch`, so nothing in
+# Phase 1 links a system library.
+#
+# This manifest is a *virtual* manifest, so it cannot carry a `[dependencies]`
+# table; every crate therefore has an empty dependency set by construction.
+# The allowlist is empty, and a dependency may be admitted only with a recorded
+# decision (ADR-0010 §2.2, §2.4).
+[workspace.dependencies]

@@ -1,0 +1,23 @@
+[package]
+name = "nova-mem"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — Adaptive Memory Residency Engine (Phase B, unit B-1): weight residency tiers, residency ledger charged to nova-budget, eviction accounting."
+
+[dependencies]
+nova-budget = { path = "../nova-budget" }
+nova-canonical = { path = "../nova-canonical" }
+nova-errors = { path = "../nova-errors" }
+nova-events = { path = "../nova-events" }
+nova-types = { path = "../nova-types" }
+nova-ir = { path = "../nova-ir" }
+
+# No external crates. Every reservation is charged through nova-budget before
+# any byte is granted; no unsafe, no libc. `nova-ir` is used only for the
+# incremental CRC-32C hasher (`Crc32cHasher`) used by the streaming reader.
+
+[dev-dependencies]
+nova-ir = { path = "../nova-ir" }
+nova-models = { path = "../nova-models" }

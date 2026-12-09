@@ -1,0 +1,230 @@
+the cat ran in the park.
+the dog grew very tall.
+the bird sleeps at night.
+the fish sat on the mat.
+the tree flew to the hill.
+the flower shines in the sky.
+the sun waits for the morning.
+the moon drank the milk.
+the star bloomed in spring.
+the rain fell from the sky.
+the cat ran in the park.
+the dog grew very tall.
+the bird sleeps at night.
+the fish sat on the mat.
+the tree flew to the hill.
+the flower shines in the sky.
+the sun waits for the morning.
+the moon drank the milk.
+the star bloomed in spring.
+the rain fell from the sky.
+the cat ran in the park.
+the dog grew very tall.
+the bird sleeps at night.
+the fish sat on the mat.
+the tree flew to the hill.
+the flower shines in the sky.
+the sun waits for the morning.
+the moon drank the milk.
+the star bloomed in spring.
+the rain fell from the sky.
+the cat ran in the park.
+the dog grew very tall.
+the bird sleeps at night.
+the fish sat on the mat.
+the tree flew to the hill.
+the flower shines in the sky.
+the sun waits for the morning.
+the moon drank the milk.
+the star bloomed in spring.
+the rain fell from the sky.
+the cat ran in the park.
+the dog grew very tall.
+the bird sleeps at night.
+the fish sat on the mat.
+the tree flew to the hill.
+the flower shines in the sky.
+the sun waits for the morning.
+the moon drank the milk.
+the star bloomed in spring.
+the rain fell from the sky.
+the cat ran in the park.
+the dog grew very tall.
+the bird sleeps at night.
+the fish sat on the mat.
+the tree flew to the hill.
+the flower shines in the sky.
+the sun waits for the morning.
+the moon drank the milk.
+the star bloomed in spring.
+the rain fell from the sky.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+the cat sat on the mat. the dog sat on the rug. the cat ran to the mat. the dog ran to the park.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+1 1 2 1. 1 2 2 1. 2 1 1 2. 2 2 1 1. 1 2 1 2.
+
+
+hello
+hi
+salam
+hello
+hi
+how are you ?
+i am fine .
+how are you ?
+i am fine .
+i am fine .
+who are you ?
+i am nova-1 .
+who are you ?
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+what is your name ?
+my name is nova-1 .
+what is your name ?
+my name is nova-1 .
+i am nova-1 .
+how are you ?
+i am fine .
+i am fine .
+salam
+hello
+hi
+hello
+salam
+hi
+who are you ?
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+hello
+hi
+salam
+bye
+goodbye
+adeus
+hello
+how are you ?
+i am fine .
+i am fine .
+who are you ?
+i am nova-1 .
+who are you ?
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+what is your name ?
+my name is nova-1 .
+how are you ?
+i am fine .
+i am fine .
+hi
+hello
+salam
+bye
+goodbye
+who are you ?
+i am nova-1 .
+who are you ?
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+how are you ?
+i am fine .
+hello
+hi
+salam
+bye
+tchau
+goodbye
+who are you ?
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+how are you ?
+i am fine .
+hello
+hi
+salam
+hello
+hi
+salam
+who are you ?
+i am nova-1 .
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+my name is nova-1 .
+how are you ?
+i am fine .
+i am fine .
+hello
+hi
+salam
+bye
+goodbye
+adeus
+tchau
+who are you ?
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+how are you ?
+i am fine .
+how are you ?
+i am fine .
+hello
+hi
+salam
+hello
+hello
+hi
+salam
+hi
+who are you ?
+i am nova-1 .
+i am nova-1 .
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+my name is nova-1 .
+how are you ?
+i am fine .
+i am fine .
+bye
+goodbye
+adeus
+tchau
+bye
+hello
+hi
+salam
+who are you ?
+i am nova-1 .
+what is your name ?
+my name is nova-1 .
+how are you ?
+i am fine .
+i am fine .
+i am fine .

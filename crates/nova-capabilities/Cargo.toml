@@ -1,0 +1,13 @@
+[package]
+name = "nova-capabilities"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — capability discovery document and catalogues (Phase 1)."
+
+[dependencies]
+nova-canonical = { path = "../nova-canonical" }
+nova-core = { path = "../nova-core" }
+nova-errors = { path = "../nova-errors" }
+nova-types = { path = "../nova-types" }

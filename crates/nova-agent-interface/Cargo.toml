@@ -1,0 +1,17 @@
+[package]
+name = "nova-agent-interface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NOVA AI — the in-process agent interface (Phase 1)."
+
+[dependencies]
+nova-canonical = { path = "../nova-canonical" }
+nova-capabilities = { path = "../nova-capabilities" }
+nova-errors = { path = "../nova-errors" }
+nova-events = { path = "../nova-events" }
+nova-request = { path = "../nova-request" }
+nova-session = { path = "../nova-session" }
+nova-types = { path = "../nova-types" }
+nova-validate = { path = "../nova-validate" }
