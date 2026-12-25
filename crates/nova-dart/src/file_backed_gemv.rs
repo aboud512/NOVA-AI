@@ -253,10 +253,11 @@ pub fn nova_dart_file_gemv_f32(
         // cache instead of re-reading the very same tile from disk.
         let (load_result, payload_bytes) = match cache_adapter.get_or_load_payload(key, 1, || {
             let payload_u16 = store.read_tile(tile.tile_id)?;
-            Ok(payload_u16
-                .iter()
-                .flat_map(|v| v.to_le_bytes())
-                .collect::<Vec<u8>>())
+            let mut out = Vec::with_capacity(payload_u16.len() * 2);
+            for v in payload_u16 {
+                out.extend_from_slice(&v.to_le_bytes());
+            }
+            Ok(out)
         }) {
             Ok(value) => value,
             Err(DartError::MemoryBudgetExceeded) => {
@@ -268,11 +269,14 @@ pub fn nova_dart_file_gemv_f32(
         let convert_started = crate::profile::enabled().then(Instant::now);
         let decoded: Vec<u8> = match payload_bytes {
             Some(bytes) => bytes,
-            None => store
-                .read_tile(tile.tile_id)?
-                .iter()
-                .flat_map(|v| v.to_le_bytes())
-                .collect(),
+            None => {
+                let payload_u16 = store.read_tile(tile.tile_id)?;
+                let mut out = Vec::with_capacity(payload_u16.len() * 2);
+                for v in payload_u16 {
+                    out.extend_from_slice(&v.to_le_bytes());
+                }
+                out
+            }
         };
         if let Some(started) = convert_started {
             crate::profile::add_convert(started.elapsed().as_nanos() as u64);
