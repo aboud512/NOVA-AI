@@ -35,7 +35,16 @@ use std::collections::BTreeMap;
 use std::io::SeekFrom;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
+
+fn cached_crc_policy() -> u8 {
+    static POLICY: OnceLock<u8> = OnceLock::new();
+    *POLICY.get_or_init(|| match nova_core::env::var("NOVA_CRC_POLICY").as_deref() {
+        Some("scalar") => 1,
+        Some("slicing8") => 2,
+        _ => 0,
+    })
+}
 use std::time::Instant;
 
 use crate::error::DartError;
@@ -70,7 +79,7 @@ pub fn int8_tile_reads_reset() {
     INT8_TILE_READS.store(0, Ordering::Relaxed);
 }
 
-/// 256 KiB bounded sequential window: ~32 tiles per file read instead of one
+/// 4 MiB bounded sequential window: ~512 tiles per file read instead of one
 /// seek+read per 8 KiB tile. Bounded, so RSS cannot grow with model size.
 const READAHEAD_BYTES: u64 = 4 * 1024 * 1024;
 
@@ -368,9 +377,13 @@ impl SharedResidualIndexInner {
             .ok_or(DartError::InvalidTileMetadata)?;
         let crc_started = Instant::now();
         // Diagnostic override for C6 benchmarks; default stays hardware-fast.
-        let computed = match nova_core::env::var("NOVA_CRC_POLICY").as_deref() {
-            Some("scalar") => crc32c_with_policy(bytes, CrcPolicy::ForceScalar).unwrap().0,
-            Some("slicing8") => crc32c_with_policy(bytes, CrcPolicy::ForceSlicing8).unwrap().0,
+        let computed = match cached_crc_policy() {
+            1 => crc32c_with_policy(bytes, CrcPolicy::ForceScalar)
+                .map(|(c, _)| c)
+                .unwrap_or_else(|_| crc32c_fast(bytes)),
+            2 => crc32c_with_policy(bytes, CrcPolicy::ForceSlicing8)
+                .map(|(c, _)| c)
+                .unwrap_or_else(|_| crc32c_fast(bytes)),
             _ => crc32c_fast(bytes),
         };
         IO_CRC_NS.fetch_add(crc_started.elapsed().as_nanos() as u64, Ordering::Relaxed);
@@ -707,9 +720,9 @@ impl ResidualFileStore {
         if footer[..8] != BASE_FOOTER_MAGIC {
             return Err(DartError::InvalidTileMetadata);
         }
-        let index_offset = u64::from_le_bytes(footer[8..16].try_into().unwrap());
-        let index_size = u64::from_le_bytes(footer[16..24].try_into().unwrap());
-        let count = u64::from_le_bytes(footer[32..40].try_into().unwrap());
+        let index_offset = u64::from_le_bytes(footer[8..16].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
+        let index_size = u64::from_le_bytes(footer[16..24].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
+        let count = u64::from_le_bytes(footer[32..40].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
 
         self.file
             .seek(SeekFrom::Start(index_offset))
@@ -737,14 +750,14 @@ impl ResidualFileStore {
             if at + BASE_INDEX_ENTRY as usize > index.len() {
                 return Err(DartError::InvalidTileMetadata);
             }
-            let id = u64::from_le_bytes(index[at..at + 8].try_into().unwrap());
+            let id = u64::from_le_bytes(index[at..at + 8].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
             if id != tensor_id {
                 continue;
             }
-            let i8_off = u64::from_le_bytes(index[at + 8..at + 16].try_into().unwrap());
-            let i8_len = u64::from_le_bytes(index[at + 16..at + 24].try_into().unwrap());
-            let scale_off = u64::from_le_bytes(index[at + 24..at + 32].try_into().unwrap());
-            let scale_len = u64::from_le_bytes(index[at + 32..at + 40].try_into().unwrap());
+            let i8_off = u64::from_le_bytes(index[at + 8..at + 16].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
+            let i8_len = u64::from_le_bytes(index[at + 16..at + 24].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
+            let scale_off = u64::from_le_bytes(index[at + 24..at + 32].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
+            let scale_len = u64::from_le_bytes(index[at + 32..at + 40].try_into().map_err(|_| DartError::InvalidTileMetadata)?);
 
             self.file
                 .seek(SeekFrom::Start(i8_off))
