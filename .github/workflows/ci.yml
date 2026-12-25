@@ -1,0 +1,68 @@
+# NOVA CI — build, test, clippy across the workspace (ADR-0025 pillar 5:
+# reproducibility; Cargo.lock is committed deliberately).
+#
+# Note on the DART campaigns: they require the physical NOVA-1 model assets
+# (~3 GB, git-ignored) and a pinned device fingerprint, so they are NOT run in
+# CI. CI guarantees only that the code builds and the unit/integration tests
+# pass on x86-64 and ARM64 runners.
+name: nova-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format check
+        run: cargo fmt --all --check
+
+      - name: Build (locked dependencies)
+        run: cargo build --workspace --locked
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  bench-harness:
+    # The nova-bench harness runs as a test by default and writes to a temp
+    # directory (bench/README.md); NOVA_BENCH_WRITE stays unset in CI so no
+    # artefact is produced or published from a shared runner.
+    name: bench harness self-test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: nova-bench self-test
+        run: cargo test -p nova-bench --locked
+
+  evidence-protocol:
+    # Sanity-check the resume-protocol tooling itself (DART-RESUME-PROTOCOL-001).
+    name: device fingerprint tooling
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: capture + round-trip check
+        run: |
+          scripts/capture_device.sh /tmp/dev.json
+          scripts/capture_device.sh --check /tmp/dev.json
