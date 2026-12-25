@@ -726,6 +726,7 @@ pub fn decode_int8_block_avx2(codes: &[u8], scale: f32, out: &mut [f32]) -> bool
     if !std::arch::is_x86_feature_detected!("avx2") || codes.len() < out.len() {
         return false;
     }
+    // SAFETY: AVX2 support and `codes.len() >= out.len()` were checked above.
     unsafe { decode_int8_block_kernel(codes, scale, out) };
     true
 }
