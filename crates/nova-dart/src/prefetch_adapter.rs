@@ -35,8 +35,6 @@ pub struct PrefetchEffectiveness {
 pub struct ResidualPrefetchAdapter {
     /// Tiles that have been prefetched but not yet used/consumed.
     prefetched_pending: BTreeSet<TileKey>,
-    /// Tiles that were used after being prefetched.
-    used_tiles: BTreeSet<TileKey>,
     /// Effectiveness statistics.
     stats: PrefetchEffectiveness,
 }
@@ -46,7 +44,6 @@ impl ResidualPrefetchAdapter {
     pub fn new() -> Self {
         Self {
             prefetched_pending: BTreeSet::new(),
-            used_tiles: BTreeSet::new(),
             stats: PrefetchEffectiveness::default(),
         }
     }
@@ -80,8 +77,7 @@ impl ResidualPrefetchAdapter {
             tile_offset: tile_id,
         };
         self.prefetched_pending.remove(&key);
-        self.used_tiles.insert(key);
-        self.stats.useful_prefetches += 1;
+        self.stats.useful_prefetches = self.stats.useful_prefetches.saturating_add(1);
     }
 
     /// Record that a prefetched tile was never used (wasted).
@@ -92,22 +88,27 @@ impl ResidualPrefetchAdapter {
             tile_offset: tile_id,
         };
         self.prefetched_pending.remove(&key);
-        self.stats.wasted_prefetches += 1;
+        self.stats.wasted_prefetches = self.stats.wasted_prefetches.saturating_add(1);
+    }
+
+    /// Number of prefetched tiles still awaiting use or waste classification.
+    pub fn pending_count(&self) -> usize {
+        self.prefetched_pending.len()
     }
 
     /// Record a cache hit during prefetch.
     pub fn record_cache_hit(&mut self) {
-        self.stats.cache_hits += 1;
+        self.stats.cache_hits = self.stats.cache_hits.saturating_add(1);
     }
 
     /// Record a refused prefetch (budget or queue limit).
     pub fn record_refused(&mut self) {
-        self.stats.refused += 1;
+        self.stats.refused = self.stats.refused.saturating_add(1);
     }
 
     /// Record a failed prefetch (corrupt payload, etc.).
     pub fn record_failure(&mut self) {
-        self.stats.failures += 1;
+        self.stats.failures = self.stats.failures.saturating_add(1);
     }
 
     /// Prefetch hit rate: useful / total prefetches (0.0 if no prefetches).
@@ -165,8 +166,11 @@ mod tests {
 
         // Simulate: prefetch 2 tiles, use 1, waste 1.
         adapter.register_prefetched(&[1, 2], 8);
+        assert_eq!(adapter.pending_count(), 2);
         adapter.mark_used(1);
+        assert_eq!(adapter.pending_count(), 1);
         adapter.mark_wasted(2);
+        assert_eq!(adapter.pending_count(), 0);
 
         assert!((adapter.prefetch_hit_rate() - 0.5).abs() < 0.001);
         assert!((adapter.wasted_prefetch_rate() - 0.5).abs() < 0.001);
