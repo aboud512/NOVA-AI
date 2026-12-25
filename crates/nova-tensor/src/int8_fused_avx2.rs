@@ -156,6 +156,7 @@ pub fn apply_int8_residual_gemv_f32_avx2(
         return Err(FusedInt8Error::Unavailable);
     }
     validate(codes, scales, x, n, k0, k1, n0, n1, block)?;
+    // SAFETY: `avx2_available()` and `validate(...)` succeeded above.
     unsafe { kernel(y, codes, scales, x, k0, k1, n0, n1, n, block, false) };
     AVX2_OPS.fetch_add(1, Ordering::Relaxed);
     Ok(())
@@ -170,6 +171,7 @@ pub fn apply_int8_residual_gemv_f32_fma(
         return Err(FusedInt8Error::Unavailable);
     }
     validate(codes, scales, x, n, k0, k1, n0, n1, block)?;
+    // SAFETY: `avx2_available()`, `fma_available()`, and `validate(...)` succeeded above.
     unsafe { kernel_fma(y, codes, scales, x, k0, k1, n0, n1, n, block) };
     FMA_OPS.fetch_add(1, Ordering::Relaxed);
     Ok(())
