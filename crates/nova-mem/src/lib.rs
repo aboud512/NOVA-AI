@@ -216,52 +216,68 @@ impl ResidencyLedger {
         tensor_id: u64,
         tier: ResidencyTier,
     ) -> Result<(), Diagnostic> {
-        if self.tensors.get(&tensor_id).is_none() {
-            return Err(Diagnostic::new("NOVA4001", "unknown tensor id"));
-        }
-        if self.tensors[&tensor_id].tier == tier {
+        let (current_tier, allocated_bytes, current_reservation) = {
+            let entry = self
+                .tensors
+                .get(&tensor_id)
+                .ok_or_else(|| Diagnostic::new("NOVA4001", "unknown tensor id"))?;
+            (entry.tier, entry.allocated_bytes, entry.reservation_id)
+        };
+        if current_tier == tier {
             return Ok(());
         }
 
         let is_resident = |t: ResidencyTier| matches!(t, ResidencyTier::Hot | ResidencyTier::Warm);
-        let was_resident = is_resident(self.tensors[&tensor_id].tier);
+        let was_resident = is_resident(current_tier);
         let will_be_resident = is_resident(tier);
 
         match (was_resident, will_be_resident) {
             // Cold -> resident: page in, allocate against the budget.
             (false, true) => {
-                let entry = self.tensors.get(&tensor_id).unwrap();
-                if entry.allocated_bytes > 0 {
+                if allocated_bytes > 0 {
                     let reservation_id = self
                         .ledger
-                        .try_reserve(path, entry.allocated_bytes)
+                        .try_reserve(path, allocated_bytes)
                         .map_err(|_| Diagnostic::new("NOVA4001", "residency budget exceeded"))?;
-                    let entry = self.tensors.get_mut(&tensor_id).unwrap();
+                    let entry = self
+                        .tensors
+                        .get_mut(&tensor_id)
+                        .ok_or_else(|| Diagnostic::new("NOVA4001", "unknown tensor id"))?;
                     entry.reservation_id = Some(reservation_id);
-                    entry.resident_bytes = entry.allocated_bytes;
+                    entry.resident_bytes = allocated_bytes;
                 }
             }
             // resident -> Cold: page out, release the budget reservation.
             (true, false) => {
-                let entry = self.tensors.get(&tensor_id).unwrap();
-                if let Some(id) = entry.reservation_id {
+                if let Some(id) = current_reservation {
                     self.ledger.release(id);
                 }
-                let entry = self.tensors.get_mut(&tensor_id).unwrap();
+                let entry = self
+                    .tensors
+                    .get_mut(&tensor_id)
+                    .ok_or_else(|| Diagnostic::new("NOVA4001", "unknown tensor id"))?;
                 entry.reservation_id = None;
                 entry.resident_bytes = 0;
             }
             // Hot <-> Warm: no allocation change, only the tier flips.
             (true, true) => {
-                let entry = self.tensors.get_mut(&tensor_id).unwrap();
+                let entry = self
+                    .tensors
+                    .get_mut(&tensor_id)
+                    .ok_or_else(|| Diagnostic::new("NOVA4001", "unknown tensor id"))?;
                 entry.tier = tier;
                 return Ok(());
             }
             // Cold -> Cold is impossible (tier unchanged handled above).
-            (false, false) => unreachable!(),
+            (false, false) => {
+                return Ok(());
+            }
         }
 
-        let entry = self.tensors.get_mut(&tensor_id).unwrap();
+        let entry = self
+            .tensors
+            .get_mut(&tensor_id)
+            .ok_or_else(|| Diagnostic::new("NOVA4001", "unknown tensor id"))?;
         entry.tier = tier;
         Ok(())
     }
@@ -279,7 +295,10 @@ impl ResidencyLedger {
                 self.ledger.release(id);
             }
         }
-        let entry = self.tensors.get_mut(&tensor_id).unwrap();
+        let entry = self
+            .tensors
+            .get_mut(&tensor_id)
+            .ok_or_else(|| Diagnostic::new("NOVA4001", "unknown tensor id"))?;
         entry.tier = ResidencyTier::Cold;
         entry.resident_bytes = 0;
         entry.reservation_id = None;
@@ -302,7 +321,9 @@ impl ResidencyLedger {
         match candidate {
             Some(id) => {
                 let bytes = self.evict(id)?;
-                self.evictions.last_mut().unwrap().reason = EvictionReason::BudgetPressure;
+                if let Some(event) = self.evictions.last_mut() {
+                    event.reason = EvictionReason::BudgetPressure;
+                }
                 Ok(Some(bytes))
             }
             None => Ok(None),

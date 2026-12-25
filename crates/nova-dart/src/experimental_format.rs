@@ -240,44 +240,50 @@ impl ExperimentalResidualIndex {
         if header[10] != QUANT_INT8 || header[31] != SCALE_F32_LE || header[48] != CHECKSUM_CRC32C {
             return Err(DartError::InvalidTileMetadata);
         }
+        let read_u32 = |slice: &[u8]| -> Result<u32, DartError> {
+            let bytes: [u8; 4] = slice.try_into().map_err(|_| DartError::InvalidTileMetadata)?;
+            Ok(u32::from_le_bytes(bytes))
+        };
+        let read_u64 = |slice: &[u8]| -> Result<u64, DartError> {
+            let bytes: [u8; 8] = slice.try_into().map_err(|_| DartError::InvalidTileMetadata)?;
+            Ok(u64::from_le_bytes(bytes))
+        };
         let expected_header_crc = nova_ir::crc32c::crc32c(&header[..60]);
-        if u32::from_le_bytes(header[60..64].try_into().unwrap()) != expected_header_crc {
+        if read_u32(&header[60..64])? != expected_header_crc {
             return Err(DartError::ChecksumMismatch);
         }
-        let block_size = u32::from_le_bytes(header[11..15].try_into().unwrap()) as usize;
-        let tile_rows = u32::from_le_bytes(header[15..19].try_into().unwrap()) as usize;
-        let tile_cols = u32::from_le_bytes(header[19..23].try_into().unwrap()) as usize;
-        let index_len = u64::from_le_bytes(header[32..40].try_into().unwrap());
+        let block_size = read_u32(&header[11..15])? as usize;
+        let tile_rows = read_u32(&header[15..19])? as usize;
+        let tile_cols = read_u32(&header[19..23])? as usize;
+        let index_len = read_u64(&header[32..40])?;
         if index_len % TILE_RECORD_SIZE as u64 != 0 {
             return Err(DartError::InvalidTileMetadata);
         }
-        let payload_total = u64::from_le_bytes(header[40..48].try_into().unwrap());
+        let payload_total = read_u64(&header[40..48])?;
         let index_offset = HEADER_SIZE as u64 + payload_total;
         file.seek(SeekFrom::Start(index_offset))
             .map_err(|_| DartError::InvalidTileMetadata)?;
         let mut index = vec![0u8; index_len as usize];
         file.read_exact(&mut index)
             .map_err(|_| DartError::InvalidTileMetadata)?;
-        if nova_ir::crc32c::crc32c(&index)
-            != u32::from_le_bytes(header[49..53].try_into().unwrap())
-        {
+        if nova_ir::crc32c::crc32c(&index) != read_u32(&header[49..53])? {
             return Err(DartError::ChecksumMismatch);
         }
         let mut records = BTreeMap::new();
         for entry in index.chunks_exact(TILE_RECORD_SIZE) {
-            let tile_id = u64::from_le_bytes(entry[8..16].try_into().unwrap());
+            let tile_id = read_u64(&entry[8..16])?;
             let record = ExperimentalTileRecord {
                 tile_id,
-                tensor_id: u64::from_le_bytes(entry[0..8].try_into().unwrap()),
-                k_start: u32::from_le_bytes(entry[60..64].try_into().unwrap()) as usize,
-                k_end: u32::from_le_bytes(entry[16..20].try_into().unwrap()) as usize,
-                n_start: u32::from_le_bytes(entry[20..24].try_into().unwrap()) as usize,
-                n_end: u32::from_le_bytes(entry[24..28].try_into().unwrap()) as usize,
-                block_count: u32::from_le_bytes(entry[28..32].try_into().unwrap()) as usize,
-                payload_offset: u64::from_le_bytes(entry[32..40].try_into().unwrap()),
-                payload_len: u64::from_le_bytes(entry[40..48].try_into().unwrap()),
-                scale_offset: u64::from_le_bytes(entry[48..56].try_into().unwrap()),
-                crc: u32::from_le_bytes(entry[56..60].try_into().unwrap()),
+                tensor_id: read_u64(&entry[0..8])?,
+                k_start: read_u32(&entry[60..64])? as usize,
+                k_end: read_u32(&entry[16..20])? as usize,
+                n_start: read_u32(&entry[20..24])? as usize,
+                n_end: read_u32(&entry[24..28])? as usize,
+                block_count: read_u32(&entry[28..32])? as usize,
+                payload_offset: read_u64(&entry[32..40])?,
+                payload_len: read_u64(&entry[40..48])?,
+                scale_offset: read_u64(&entry[48..56])?,
+                crc: read_u32(&entry[56..60])?,
             };
             records.insert(tile_id, record);
         }
