@@ -191,8 +191,8 @@ fn gemm_blocked_scalar_with_pool(
                 }
                 let local = acc;
                 let stamp = job_seq.fetch_add(1, Ordering::SeqCst);
-                job_slots.lock().unwrap()[t] = Some(local);
-                job_stamps.lock().unwrap().push((stamp, t));
+                job_slots.lock().unwrap_or_else(|e| e.into_inner())[t] = Some(local);
+                job_stamps.lock().unwrap_or_else(|e| e.into_inner()).push((stamp, t));
             }
         },
     );
@@ -212,7 +212,7 @@ fn gemm_blocked_scalar_with_pool(
         }
     };
 
-    let mut slots = slots.lock().unwrap();
+    let mut slots = slots.lock().unwrap_or_else(|e| e.into_inner());
 
     match order {
         ReduceOrder::Deterministic => {
@@ -222,7 +222,7 @@ fn gemm_blocked_scalar_with_pool(
             }
         }
         ReduceOrder::Fast => {
-            let mut fold_order = stamps.lock().unwrap().clone();
+            let mut fold_order = stamps.lock().unwrap_or_else(|e| e.into_inner()).clone();
             fold_order.sort_unstable_by_key(|(stamp, _)| *stamp);
             for (_, t) in fold_order {
                 let local = slots[t].take().expect("every tile was computed");
@@ -296,11 +296,11 @@ pub fn gemv_blocked_with_pool(
                 }
                 local[i - i0] = acc;
             }
-            job_slots.lock().unwrap()[t] = Some(local);
+            job_slots.lock().unwrap_or_else(|e| e.into_inner())[t] = Some(local);
         }
     });
 
-    let mut slots = slots.lock().unwrap();
+    let mut slots = slots.lock().unwrap_or_else(|e| e.into_inner());
     for t in 0..n_tiles {
         let local = slots[t].take().expect("every tile was computed");
         let i0 = t * rows_per_tile;
@@ -495,7 +495,7 @@ mod tests {
                     assert_eq!(
                         c[i * n + j].to_bits(),
                         acc.to_bits(),
-                        "shape m={m} k={k} n={n}: scalar tile path diverges from the \\
+                        "shape m={m} k={k} n={n}: scalar tile path diverges from the \
                          single-chain reference at element ({i}, {j})"
                     );
                 }

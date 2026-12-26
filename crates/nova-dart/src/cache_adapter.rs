@@ -118,7 +118,7 @@ impl ResidualCacheAdapter {
         events: EventStream,
     ) -> Self {
         let mut cache = WeightTileCache::new(model_fingerprint, residency, events);
-        cache.set_model_ceiling(nova_mem::cache::MAX_CACHE_BYTES).unwrap();
+        let _ = cache.set_model_ceiling(nova_mem::cache::MAX_CACHE_BYTES);
         Self {
             cache,
             memory_budget: None,
@@ -418,7 +418,9 @@ impl ResidualCacheAdapter {
                 let Some(victim) = victim else {
                     return Err(DartError::MemoryBudgetExceeded);
                 };
-                let removed = self.int8.remove(&victim).unwrap();
+                let Some(removed) = self.int8.remove(&victim) else {
+                    return Err(DartError::MemoryBudgetExceeded);
+                };
                 self.int8_bytes = self.int8_bytes.saturating_sub(removed.bytes());
             }
         }
