@@ -31,11 +31,15 @@ a row here in the same change.
 | P-12 | Rejected experiments ledger (scheduler revival, unified kernel) exists only inside report prose | `DART_C25_FINAL_REPORT.md` §J ("do not revive") | Governance | No | Create `decisions/REJECTED.md` index referencing source reports; link from `decisions/README.md` |
 | P-13 | ADR-0028 (engine/kernel language policy) still **Proposed**; Phase 8 study pending | `decisions/README.md` index | Decision open | Blocks tier-2 optimisation commitments | Keep on Phase 8 schedule; no implementation may claim conformance meanwhile |
 | P-14 | ADR-0031 open items ("Open items are documented in the ADR and remain open") | `decisions/ADR-0031...md` | Decision partially open | Per-item | Enumerate each into this register when work touches it |
+| P-15 | All 4 CI checks on PR #6 failed in 6–19 s (`build-and-test`, `bench harness self-test`, `device fingerprint tooling`) | GitHub Actions run `51858136645` | CI / tooling failure | Yes — blocks merge of PR #6 | Invoke `bash scripts/capture_device.sh` (or `chmod +x`), verify `Cargo.toml` `rust-version`, and inspect failing job logs |
+| P-16 | Remaining batch 3–6 hardening items after PR #5 (`feat/dart-mem-safety-batch-2`) | Open PR stack #1–#5 | Code quality / perf | No | Remove last 14 production `.unwrap()`, add `OnceLock` caches in `experimental_format.rs` & `real_forward.rs`, zero-alloc `fnv_hash_u16` in `tile.rs` |
+| P-17 | CI zero-external-dependency gate (ADR-0010) missing from `.github/workflows/ci.yml` | `.github/workflows/ci.yml`; ADR-0010 | Governance / CI | No | Add automated check verifying no third-party crates appear in `Cargo.lock` / `cargo tree` |
 
 ## Closed items
 
-_None yet._ When closed, move the row here with: closure date, evidence link
-(report/ADR/commit), and residual caveats.
+| # | Item | Closed | Evidence | Residual caveats |
+|---|------|--------|----------|------------------|
+| C-01 | Remove accidental local-only scratch file `tmp_bench/bench_gemv.rs` (unused imports `gemm_blocked`, `ReduceOrder`) | 2026-12-26 | `feat/pr6-ci-fix-and-cleanup` | None; benchmark remains out of git per doc header |
 
 ---
 
