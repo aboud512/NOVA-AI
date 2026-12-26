@@ -3,11 +3,21 @@
 # Part of DART-RESUME-PROTOCOL-001 (docs/DART_RESUME_PROTOCOL.md), rules R2.1/R4.3.
 #
 # Usage:
-#   scripts/capture_device.sh [output.json]        # write fingerprint to file (default stdout)
-#   scripts/capture_device.sh --check <file>       # compare current device to a saved fingerprint
+#   bash scripts/capture_device.sh [output.json]   # write fingerprint to file (default stdout)
+#   bash scripts/capture_device.sh --check <file>  # compare current device to a saved fingerprint
+#   bash scripts/capture_device.sh --help          # show usage
 #
-# Exit codes: 0 ok / match, 1 mismatch (--check), 2 usage error.
+# Exit codes: 0 ok / match, 1 mismatch (--check), 2 usage/environment error.
 set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage:
+  bash scripts/capture_device.sh [output.json]
+  bash scripts/capture_device.sh --check <file>
+  bash scripts/capture_device.sh --help
+EOF
+}
 
 fingerprint_json() {
     local cpuinfo_hash mem kernel arch avx2 fma
@@ -44,8 +54,11 @@ PY
 
 case "${1:-}" in
     "")          fingerprint_json ;;
+    -h|--help)   usage; exit 0 ;;
     --check)
-        [ $# -ge 2 ] || { echo "usage: $0 --check <file>" >&2; exit 2; }
+        [ $# -ge 2 ] || { usage >&2; exit 2; }
+        [ -f "$2" ] || { echo "ERROR: fingerprint file not found: $2" >&2; exit 2; }
+        command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required for --check" >&2; exit 2; }
         saved=$(cat "$2")
         cur=$(fingerprint_json)
         if [ "$(stable_fields "$saved")" = "$(stable_fields "$cur")" ]; then
@@ -53,8 +66,8 @@ case "${1:-}" in
             exit 0
         else
             echo "MISMATCH: current device differs from ${2}" >&2
-            echo "--- saved ---"; echo "$saved" >&2
-            echo "--- current ---"; echo "$cur" >&2
+            echo "--- saved ---" >&2; echo "$saved" >&2
+            echo "--- current ---" >&2; echo "$cur" >&2
             exit 1
         fi ;;
     *)           fingerprint_json > "$1"; echo "wrote $1" >&2 ;;
