@@ -74,10 +74,12 @@ jobs:
           bash scripts/capture_device.sh --check /tmp/dev.json
       - name: manifest validator self-test
         run: python3 scripts/validate_manifest.py --self-test
+      - name: resume planner self-test
+        run: python3 scripts/dart_resume_plan.py --self-test
 ```
 
 ## Notes
 - Changes `scripts/capture_device.sh` to `bash scripts/capture_device.sh` so runs do not depend on the git `+x` file mode.
 - Adds `Zero external dependencies check (ADR-0010)` to fail CI immediately if any crate introduces an external dependency.
-- Adds `python3 scripts/validate_manifest.py --self-test` for `DART-RESUME-PROTOCOL-001`.
+- Runs `scripts/validate_manifest.py --self-test` and `scripts/dart_resume_plan.py --self-test` for `DART-RESUME-PROTOCOL-001`.
 - Small style note spotted in PR #5 (`crates/nova-dart/src/file_store.rs`): move `use std::time::Instant;` above `fn cached_crc_policy()` to keep imports grouped cleanly for `rustfmt`.
