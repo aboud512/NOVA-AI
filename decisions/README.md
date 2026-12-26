@@ -110,10 +110,24 @@ Every ADR in this directory follows the same template and contains the following
 
 ---
 
+## Companion registers
+
+* [`REJECTED.md`](REJECTED.md) — the Rejected / Do-Not-Revive ledger: short,
+  citable rows for measured-and-rejected approaches (e.g. the DART scheduler and
+  the unified kernel). Reviving any listed approach requires a superseding ADR.
+* [`../PENDING_DECISIONS.md`](../PENDING_DECISIONS.md) — the unified register of
+  open questions, unratified proposals and NOT-VERIFIED limitations carried from
+  campaign and phase reports.
+* [`../docs/DART_RESUME_PROTOCOL.md`](../docs/DART_RESUME_PROTOCOL.md) — evidence
+  durability and statistical-resume rules for benchmark campaigns.
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Companion registers created: `REJECTED.md` ledger seeded from DART-C25 §J; `PENDING_DECISIONS.md` open-items register; `docs/DART_RESUME_PROTOCOL.md` drafted (Proposed). No ADR status changed. |
 | 2026-12-06 | ADR-0031 ratified as Approved (REV1) by owner decision D-06; Architecture ID 3 ratified for NOVA-1; ADR-0032 unchanged. |
 | 2026-11-19 | ADR-0031 (Proposed) and ADR-0032 (Approved — F16-Resident Weight Storage with F32 Accumulation) registered in the index and summary. |
 | 2026-11-13 | Index created; ADR set reconciled after the AI-Native pivot and the final pre-execution corrections. |

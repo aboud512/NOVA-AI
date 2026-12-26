@@ -239,19 +239,65 @@ unsafe fn gemm_rows_f16c(a: &[f32], b_f16: &[u16], c: &mut [f32], m: usize, k: u
     }
 }
 
+/// How many output columns one weight pass of the blocked GEMV covers.
+///
+/// The inner loop of [`gemv_row_f16c`] streams the whole `[k, n]` weight once
+/// per group of `GEMV_J_TILE` columns with `k`-ascending F32 accumulation
+/// (bitwise-safe). Widening this group adds independent accumulator chains —
+/// more memory-level parallelism against the DRAM-latency-bound weight
+/// stream — without changing any chain's addition sequence.
+pub(crate) const GEMV_J_TILE: usize = 32;
+
 /// The single-row F16C kernel used by both GEMM (per row) and GEMV.
+///
+/// Performance shape (E-1): the `[k, n]` weight is streamed **once** per
+/// `GEMV_J_TILE`-column group instead of once per 8-column block. Within a
+/// group, each `k` step decodes `GEMV_J_TILE / 8` independent vector
+/// accumulators, so several 16-byte weight loads are in flight at once.
+///
+/// Bitwise contract (unchanged): every output element is still produced by
+/// exactly **one** F32 accumulator over ascending `k`, one multiply and one
+/// add per step, no FMA — the extra registers lengthen instruction-level
+/// parallelism, never the reduction order. The result is bit-for-bit
+/// identical to the previous 8-column-per-pass form and to
+/// [`crate::f16_scalar`] on every tier.
 #[target_feature(enable = "avx2", enable = "f16c")]
 unsafe fn gemv_row_f16c(x: &[f32], b_f16: &[u16], y: &mut [f32], k: usize, n: usize, accumulate: bool) {
     let mut j0 = 0;
-    while j0 + 8 <= n {
-        let mut acc = if accumulate { _mm256_loadu_ps(y.as_ptr().add(j0)) } else { _mm256_setzero_ps() };
+    while j0 + GEMV_J_TILE <= n {
+        let mut acc0 = if accumulate { _mm256_loadu_ps(y.as_ptr().add(j0)) } else { _mm256_setzero_ps() };
+        let mut acc1 = if accumulate { _mm256_loadu_ps(y.as_ptr().add(j0 + 8)) } else { _mm256_setzero_ps() };
+        let mut acc2 = if accumulate { _mm256_loadu_ps(y.as_ptr().add(j0 + 16)) } else { _mm256_setzero_ps() };
+        let mut acc3 = if accumulate { _mm256_loadu_ps(y.as_ptr().add(j0 + 24)) } else { _mm256_setzero_ps() };
         for kk in 0..k {
             // Broadcast the scalar activation for this k step to all 8 lanes.
             let a_bcast = _mm256_set1_ps(x[kk]);
-            // Eight binary16 weights (16 bytes) → eight f32 lanes, in order.
+            let base = b_f16.as_ptr().add(kk * n + j0);
+            // Four adjacent binary16 groups (4 × 16 bytes) → four f32 vectors.
+            let w0 = _mm256_cvtph_ps(_mm_loadu_si128(base as *const __m128i));
+            let w1 = _mm256_cvtph_ps(_mm_loadu_si128(base.add(8) as *const __m128i));
+            let w2 = _mm256_cvtph_ps(_mm_loadu_si128(base.add(16) as *const __m128i));
+            let w3 = _mm256_cvtph_ps(_mm_loadu_si128(base.add(24) as *const __m128i));
+            // Lane-wise mul then add — same rounding as scalar `acc += x * b`.
+            acc0 = _mm256_add_ps(acc0, _mm256_mul_ps(a_bcast, w0));
+            acc1 = _mm256_add_ps(acc1, _mm256_mul_ps(a_bcast, w1));
+            acc2 = _mm256_add_ps(acc2, _mm256_mul_ps(a_bcast, w2));
+            acc3 = _mm256_add_ps(acc3, _mm256_mul_ps(a_bcast, w3));
+        }
+        _mm256_storeu_ps(y.as_mut_ptr().add(j0), acc0);
+        _mm256_storeu_ps(y.as_mut_ptr().add(j0 + 8), acc1);
+        _mm256_storeu_ps(y.as_mut_ptr().add(j0 + 16), acc2);
+        _mm256_storeu_ps(y.as_mut_ptr().add(j0 + 24), acc3);
+        j0 += GEMV_J_TILE;
+    }
+    // Remainder: fewer than GEMV_J_TILE outputs left — the original
+    // 8-column-block path, unchanged.
+    while j0 + 8 <= n {
+        let mut acc = if accumulate { _mm256_loadu_ps(y.as_ptr().add(j0)) } else { _mm256_setzero_ps() };
+        for kk in 0..k {
+            let a_bcast = _mm256_set1_ps(x[kk]);
             let halfs = _mm_loadu_si128(b_f16.as_ptr().add(kk * n + j0) as *const __m128i);
             let weights = _mm256_cvtph_ps(halfs);
-            // Lane-wise mul then add — same rounding as scalar `acc += x * b`.
             acc = _mm256_add_ps(acc, _mm256_mul_ps(a_bcast, weights));
         }
         _mm256_storeu_ps(y.as_mut_ptr().add(j0), acc);
