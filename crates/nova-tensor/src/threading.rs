@@ -70,15 +70,14 @@ impl ThreadPoolBuilder {
         let mut workers = Vec::with_capacity(self.num_threads);
         for _ in 0..self.num_threads {
             let receiver = Arc::clone(&receiver);
-            workers.push(Some(thread::spawn(move || loop {
-                let job = receiver.lock().unwrap().recv();
+            workers.push(thread::spawn(move || loop {
+                let job = receiver.lock().unwrap_or_else(|e| e.into_inner()).recv();
                 match job {
                     Ok(job) => job(),
                     Err(_) => break,
                 }
-            })));
+            }));
         }
-        let workers = workers.into_iter().map(|w| w.unwrap()).collect();
         ThreadPool {
             workers,
             sender: Some(sender),
@@ -127,10 +126,12 @@ impl ThreadPool {
             }
             let tx = tx.clone();
             let f = f.clone();
-            self.sender.as_ref().unwrap().send(Box::new(move || {
-                f(start, end);
-                let _ = tx.send(());
-            })).unwrap();
+            if let Some(sender) = self.sender.as_ref() {
+                let _ = sender.send(Box::new(move || {
+                    f(start, end);
+                    let _ = tx.send(());
+                }));
+            }
         }
         drop(tx);
         for _ in 0..tiles {

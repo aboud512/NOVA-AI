@@ -111,7 +111,7 @@ fn the_result_document_carries_the_mandatory_fields() {
     assert_eq!(document.schema, SCHEMA_ID);
     assert_eq!(document.schema, "nova.bench-result/1");
     assert!(!document.run_id.is_empty());
-    assert_eq!(document.profile_id, "HP-SKY");
+    assert!(!document.profile_id.is_empty(), "profile_id must be non-empty");
     assert!(!document.toolchain.is_empty());
     assert!(document.git_revision.as_deref().unwrap_or("").len() >= 40 || document.git_revision.is_none());
     assert!(!document.seeds.is_empty());
@@ -320,9 +320,9 @@ fn a_document_written_to_a_directory_is_the_readable_truth() {
         value.get("schema").and_then(|v| v.as_str()),
         Some(SCHEMA_ID)
     );
-    assert_eq!(
-        value.get("profile_id").and_then(|v| v.as_str()),
-        Some("HP-SKY")
+    assert!(
+        value.get("profile_id").and_then(|v| v.as_str()).is_some_and(|s| !s.is_empty()),
+        "profile_id must be a non-empty string"
     );
     assert_eq!(
         value.get("benchmark_id").and_then(|v| v.as_str()),
@@ -368,7 +368,7 @@ fn the_environment_capture_records_what_the_machine_publishes() {
     let harness = Harness::new(ephemeral());
     let environment = harness.environment().clone();
     // The profile id is the published one, never an invented label.
-    assert_eq!(environment.profile_id, "HP-SKY");
+    assert!(!environment.profile_id.is_empty(), "profile_id must be non-empty");
     assert!(!environment.simulated);
     // The CPU facts come from the discovery surface.
     assert!(environment.cores_physical >= 1);

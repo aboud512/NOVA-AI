@@ -159,25 +159,19 @@ impl TilingPlan {
     }
 }
 
-/// FNV-1a 32-bit hash of a byte slice.
-fn fnv_hash_32(data: &[u8]) -> u32 {
-    const FNV_OFFSET: u32 = 216_613_626;
-    const FNV_PRIME: u32 = 16_777_619;
+const FNV_OFFSET: u32 = 216_613_626;
+const FNV_PRIME: u32 = 16_777_619;
+
+/// Hash a slice of u16 as little-endian bytes without heap allocation.
+pub fn fnv_hash_u16(data: &[u16]) -> u32 {
     let mut h = FNV_OFFSET;
-    for &b in data {
-        h ^= b as u32;
-        h = h.wrapping_mul(FNV_PRIME);
+    for &v in data {
+        for b in v.to_le_bytes() {
+            h ^= b as u32;
+            h = h.wrapping_mul(FNV_PRIME);
+        }
     }
     h
-}
-
-/// Hash a slice of u16 as bytes (little-endian).
-pub fn fnv_hash_u16(data: &[u16]) -> u32 {
-    let bytes: Vec<u8> = data
-        .iter()
-        .flat_map(|v| v.to_le_bytes())
-        .collect();
-    fnv_hash_32(&bytes)
 }
 
 /// Build tile metadata for all tiles of a residual matrix, computing

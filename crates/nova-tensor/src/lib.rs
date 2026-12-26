@@ -72,6 +72,7 @@ pub mod rope_kernels;
 pub mod attn_kernels;
 pub mod bmm_kernels;
 pub mod quant_kernels;
+pub mod q4_0;
 
 #[cfg(test)]
 mod tests;
