@@ -125,3 +125,6 @@ When extending a campaign toward a higher per-cell run count (e.g. 45 → 100):
   (`--self-test`) — computes remaining per-cell runs (R4.1), checks
   `device_fingerprint` homogeneity (R4.3), and emits round-robin interleaved
   mode ordering (R4.4).
+* `python3 scripts/archive_campaign.py {checksum|verify|copy} ...`
+  (`--self-test`) — generates and verifies `sha256sums.txt` and copies
+  campaign artefacts to a durable `archive_root` (R3.3, R3.4).
