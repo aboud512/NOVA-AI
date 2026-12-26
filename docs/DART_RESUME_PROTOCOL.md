@@ -113,3 +113,15 @@ When extending a campaign toward a higher per-cell run count (e.g. 45 → 100):
    otherwise the claim stays `LIMITED TAIL CONFIDENCE`.
 4. Ratify or reject the tie-aware Top-5 proposal (carried from C25 §J) on a
    near-tie-rich validation set before any numerical-threshold change.
+
+## Reference Tooling (zero external dependencies)
+
+* `bash scripts/capture_device.sh [output.json | --check <file>]` — deterministic
+  device fingerprint capture and homogeneity comparison (R2.1, R4.3).
+* `python3 scripts/validate_manifest.py <manifest.jsonl>` (`--self-test`) —
+  validates schema keys, unique `run_id` (R2.2), and blocks volatile `/tmp/` or
+  `/var/tmp/` artefact paths (R1.1).
+* `python3 scripts/dart_resume_plan.py <manifest.jsonl> [--target 100]`
+  (`--self-test`) — computes remaining per-cell runs (R4.1), checks
+  `device_fingerprint` homogeneity (R4.3), and emits round-robin interleaved
+  mode ordering (R4.4).

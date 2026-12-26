@@ -31,9 +31,9 @@ a row here in the same change.
 | P-12 | Rejected experiments ledger (scheduler revival, unified kernel) exists only inside report prose | `DART_C25_FINAL_REPORT.md` §J ("do not revive") | Governance | No | Create `decisions/REJECTED.md` index referencing source reports; link from `decisions/README.md` |
 | P-13 | ADR-0028 (engine/kernel language policy) still **Proposed**; Phase 8 study pending | `decisions/README.md` index | Decision open | Blocks tier-2 optimisation commitments | Keep on Phase 8 schedule; no implementation may claim conformance meanwhile |
 | P-14 | ADR-0031 open items ("Open items are documented in the ADR and remain open") | `decisions/ADR-0031...md` | Decision partially open | Per-item | Enumerate each into this register when work touches it |
-| P-15 | All 4 CI checks on PR #6 failed in 6–19 s (`build-and-test`, `bench harness self-test`, `device fingerprint tooling`) | GitHub Actions run `51858136645` | CI / tooling failure | Yes — blocks merge of PR #6 | Invoke `bash scripts/capture_device.sh` (or `chmod +x`), verify `Cargo.toml` `rust-version`, and inspect failing job logs |
+| P-15 | Confirmed root causes for all 4 failing CI checks (PR #6–#9): (a) `device fingerprint tooling` exit 126 (`scripts/capture_device.sh: Permission denied`); (b) `build-and-test` x86+ARM exit 1 (`cargo fmt --all --check` failed before build/test); (c) `bench harness self-test` exit 101 (3 tests in `crates/nova-bench/tests/harness.rs` lines 114, 371 & `a_document_written_to_a_directory_is_the_readable_truth` assert hardcoded `"HP-SKY"` instead of runner `"UNKNOWN"`) | GitHub Actions logs (2026-12-26) | CI / test portability | Yes — blocks green CI on PR #6–#9 | Apply `docs/RELEASE/CI_WORKFLOW_PATCH.md` to `.github/workflows/ci.yml`, run `cargo fmt --all` once, and remove `"HP-SKY"` hardcoding in `crates/nova-bench/tests/harness.rs` |
 | P-16 | Remaining batch 3–6 hardening items after PR #5 (`feat/dart-mem-safety-batch-2`) | Open PR stack #1–#5 | Code quality / perf | No | Remove last 14 production `.unwrap()`, add `OnceLock` caches in `experimental_format.rs` & `real_forward.rs`, zero-alloc `fnv_hash_u16` in `tile.rs` |
-| P-17 | CI zero-external-dependency gate (ADR-0010) missing from `.github/workflows/ci.yml` | `.github/workflows/ci.yml`; ADR-0010 | Governance / CI | No | Add automated check verifying no third-party crates appear in `Cargo.lock` / `cargo tree` |
+| P-17 | CI zero-external-dependency gate (ADR-0010) missing from `.github/workflows/ci.yml` | `.github/workflows/ci.yml`; ADR-0010 | Governance / CI | No | Included in `docs/RELEASE/CI_WORKFLOW_PATCH.md` (`grep -q '^source = ' Cargo.lock`) |
 
 ## Closed items
 
@@ -50,5 +50,7 @@ a row here in the same change.
 * This register deliberately duplicates nothing: each row points at the source
   document for full context.
 * Related tooling: `scripts/capture_device.sh` (device fingerprint),
+  `scripts/validate_manifest.py` (manifest checks),
+  `scripts/dart_resume_plan.py` (resume scheduler),
   `docs/DART_RESUME_PROTOCOL.md` (evidence & resume rules),
   `.github/workflows/ci.yml` (continuous build/test).
